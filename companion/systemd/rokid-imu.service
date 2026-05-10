@@ -1,0 +1,43 @@
+# systemd service unit for the Rokid bare-metal IMU daemon.
+#
+# The daemon reads raw USB HID packets from the Rokid Air/Max glasses,
+# decodes IMU data (no Rokid SDK), and publishes JSON frames on a Unix socket.
+#
+# Install:
+#   sudo cp rokid-imu.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now rokid-imu
+
+[Unit]
+Description=Rokid Air/Max bare-metal IMU daemon (USB HID)
+Documentation=https://github.com/Teagan42/ar-glasses-master-sdk/tree/main/companion
+After=udev.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/rokid-imu --socket /run/rokid-imu/imu.sock
+Restart=on-failure
+RestartSec=2s
+
+# ── Runtime directory (socket lives here) ────────────────────────────────────
+RuntimeDirectory=rokid-imu
+RuntimeDirectoryMode=0750
+
+# ── User / group isolation ───────────────────────────────────────────────────
+# Run as the dedicated service user, which must be a member of the "rokid" group
+# (for udev HID access).  Companion app users must also be in that group.
+User=rokid-imu
+Group=rokid
+
+# ── Sandboxing ───────────────────────────────────────────────────────────────
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_UNIX          # only Unix sockets — no network needed
+RestrictNamespaces=true
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

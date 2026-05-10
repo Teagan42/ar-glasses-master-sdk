@@ -1,0 +1,56 @@
+# systemd service unit for the Rokid HA companion app.
+#
+# Runs the Python companion process that connects to Home Assistant,
+# renders the HUD, handles voice input, and dispatches gesture actions.
+#
+# Depends on rokid-imu.service for gesture/IMU data.
+#
+# Install:
+#   sudo cp rokid-ha.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now rokid-ha
+
+[Unit]
+Description=Rokid Air/Max Home Assistant companion app
+Documentation=https://github.com/Teagan42/ar-glasses-master-sdk/tree/main/companion
+After=network-online.target rokid-imu.service graphical.target
+Wants=network-online.target rokid-imu.service
+Requires=rokid-imu.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/rokid-ha --config /etc/rokid-ha/config.toml
+Restart=on-failure
+RestartSec=5s
+
+# ── Environment ───────────────────────────────────────────────────────────────
+# DISPLAY is needed for pygame/Wayland to find the Rokid screen.
+Environment=DISPLAY=:0
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+# Disable SDL audio (handled via PyAudio/ALSA directly).
+Environment=SDL_AUDIODRIVER=dummy
+
+# ── User / group ─────────────────────────────────────────────────────────────
+User=rokid-ha
+Group=rokid
+# Needs access to the IMU socket directory.
+SupplementaryGroups=audio video
+
+# ── Sandboxing ───────────────────────────────────────────────────────────────
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+NoNewPrivileges=true
+# Allow TCP for HA WebSocket and Unix for IMU socket.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+SystemCallFilter=@system-service @network-io
+CapabilityBoundingSet=
+
+# ── Keyring access ───────────────────────────────────────────────────────────
+# The HA token is stored in the user's keyring (e.g. kwallet/gnome-keyring).
+# The service must be able to reach the D-Bus session bus for keyring access.
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+
+[Install]
+WantedBy=graphical.target

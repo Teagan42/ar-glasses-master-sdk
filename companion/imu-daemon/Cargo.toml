@@ -1,0 +1,32 @@
+[package]
+name = "rokid-imu-daemon"
+version = "0.1.0"
+edition = "2021"
+description = "Bare-metal USB HID IMU daemon for Rokid Air/Max glasses (no Rokid SDK)"
+license = "MIT"
+
+[[bin]]
+name = "rokid-imu"
+path = "src/main.rs"
+
+[dependencies]
+# USB HID access — same approach as headset-utils for Rokid
+hidapi = { version = "2.6", features = ["linux-static-hidraw"] }
+
+# Serialization for IPC output
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Async runtime for Unix socket server
+tokio = { version = "1", features = ["full"] }
+
+# Logging
+log = "0.4"
+env_logger = "0.11"
+
+# Signal handling for clean shutdown
+ctrlc = "3"
+
+[profile.release]
+opt-level = 3
+strip = true

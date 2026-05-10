@@ -1,0 +1,39 @@
+# /etc/udev/rules.d/99-rokid-glasses.rules
+#
+# Grant read/write access to Rokid Air/Max USB HID devices to members of the
+# "rokid" group, without requiring root.  This replaces the CXR-M SDK's
+# requirement for root/adb access.
+#
+# Install:
+#   sudo cp 99-rokid-glasses.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger
+#
+# Create the group and add your user:
+#   sudo groupadd -r rokid
+#   sudo usermod -aG rokid $USER
+#
+# Reference: docs/deep-reads/16-utilities-samples.md (headset-utils udev rules)
+# VID source: XRLinuxDriver devices/rokid.c, ROKID_GLASS_VID = 0x04d2
+
+# ── Rokid Air / Max (all known PIDs) ─────────────────────────────────────────
+
+# Rokid Air (early hardware)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d2", ATTRS{idProduct}=="162b", \
+    GROUP="rokid", MODE="0660", TAG+="uaccess"
+
+# Rokid Air / Max (primary variant)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d2", ATTRS{idProduct}=="162f", \
+    GROUP="rokid", MODE="0660", TAG+="uaccess"
+
+# Rokid Max Pro
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d2", ATTRS{idProduct}=="1630", \
+    GROUP="rokid", MODE="0660", TAG+="uaccess"
+
+# Rokid Station 2 glasses module
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d2", ATTRS{idProduct}=="2180", \
+    GROUP="rokid", MODE="0660", TAG+="uaccess"
+
+# Also grant access to the USB device node itself (needed for libusb if used).
+SUBSYSTEM=="usb", ATTRS{idVendor}=="04d2", \
+    GROUP="rokid", MODE="0660", TAG+="uaccess"

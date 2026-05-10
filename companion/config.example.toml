@@ -1,0 +1,74 @@
+# Rokid HA Companion — example configuration
+# Copy to /etc/rokid-ha/config.toml or ~/.config/rokid-ha/config.toml
+# The HA access token is NOT stored here — use:
+#   rokid-ha --set-token YOUR_TOKEN
+#   # or interactively:
+#   python -m ha_companion.config --set-token-interactive
+
+# ── Home Assistant connection ─────────────────────────────────────────────────
+
+[ha]
+host = "homeassistant.local"   # hostname or IP of your HA instance
+port = 8123
+ssl  = false                    # set true if HA uses HTTPS/WSS
+ssl_verify = true               # always verify TLS certificates
+# ssl_ca_file = "/etc/ssl/certs/my-ha-ca.crt"  # uncomment for custom CA
+
+# ── HUD display ───────────────────────────────────────────────────────────────
+
+[hud]
+# Rokid Air/Max presents as a 1920×1080 HDMI monitor (single-eye framebuffer).
+width  = 1920
+height = 1080
+fullscreen = true
+margin_px  = 24     # safety margin in pixels (see RayNeo waveguide design rules)
+font_size  = 28
+
+# Entities to display on the HUD.  All state_changed events are forwarded;
+# only entities in this list are rendered as cards.
+watch_entities = [
+    "light.living_room",
+    "lock.front_door",
+    "alarm_control_panel.home",
+    "binary_sensor.motion_hallway",
+    "sensor.outdoor_temperature",
+    "media_player.living_room_tv",
+]
+
+# ── Audio pipeline ────────────────────────────────────────────────────────────
+
+[audio]
+# ALSA device names.  Run `arecord -l` to list available capture devices.
+# The Rokid Air appears as a UAC (USB Audio Class) device.
+mic_device     = "default"    # or e.g. "hw:CARD=RokidGlasses,DEV=0"
+speaker_device = "default"
+
+sample_rate = 16000
+channels    = 1
+chunk_ms    = 30    # audio chunk size in milliseconds
+
+# openwakeword model — download from https://github.com/dscripka/openWakeWord
+wakeword_model     = "/usr/share/rokid-ha/hey_jarvis.tflite"
+wakeword_threshold = 0.5
+
+# ── Gesture → HA action mapping ───────────────────────────────────────────────
+
+[gestures]
+# Format: "domain.service entity_id"
+# Leave empty ("") to disable a gesture.
+tap          = "light.toggle light.living_room"
+double_tap   = "media_player.media_play_pause media_player.living_room_tv"
+long_press   = "lock.lock lock.front_door"
+swipe_forward   = ""
+swipe_backward  = ""
+
+# Gestures in this list require a two-step confirmation (repeat within 3 s).
+confirm_required = ["long_press"]
+
+# ── IMU daemon ────────────────────────────────────────────────────────────────
+
+imu_socket = "/run/rokid-imu/imu.sock"
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+
+log_level = "INFO"    # DEBUG, INFO, WARNING, ERROR

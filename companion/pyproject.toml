@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "rokid-ha-companion"
+version = "0.1.0"
+description = "Bare-metal Rokid Air/Max → Home Assistant companion (no Rokid SDK)"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    # Home Assistant WebSocket API
+    "websockets>=12.0",
+    "aiohttp>=3.9",
+
+    # Audio pipeline
+    "pyaudio>=0.2.14",
+    "openwakeword>=0.6.0",
+    "numpy>=1.26",
+
+    # HUD rendering (framebuffer / Wayland)
+    "pygame>=2.5",
+    "Pillow>=10.0",
+
+    # USB HID for gesture input
+    "hidapi>=0.14",
+
+    # Security / keyring token storage
+    "keyring>=25",
+    "cryptography>=42",
+
+    # Configuration
+    "tomllib; python_version < '3.11'",
+    "pydantic>=2.6",
+
+    # Logging
+    "structlog>=24",
+]
+
+[project.scripts]
+rokid-ha = "ha_companion.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ha_companion*"]
